@@ -99,18 +99,35 @@ neither** — no Next.js, no rs7-shared, no database, no .env files, no Vercel.
 - **Scoring:** simple "7 out of 10".
 - **Feedback per question:** right/wrong + correct answer + `qq_help` immediately after answering.
 - **Results not stored** anywhere.
+- Play store listing name stays "RS7 Bridge Quiz" (capitals), though the app itself says
+  "rs7 Bridge Quiz" (user, 2026-12-18) — don't suggest changing it again.
 - Release routine: bump app.json `expo.version` → `#commit` → user runs
   `npm run release:android`.
 
 ## Outstanding items
 
-- Google Play: create the rs7 Bridge Quiz listing (com.richardstuart007.rs7bridgequiznative)
-  from docs/store; internal test, then the 14-day closed test with 12+ testers, then production.
-  Store builds use the store (`production`) profile from the new EAS project.
+- Google Play (com.richardstuart007.rs7bridgequiznative), from docs/store. Store builds use the
+  `production` profile (`npm run build:android:store`); the .aab is uploaded by hand in Play
+  Console (internal → closed → production).
+  - Done 2026-12-17: app "rs7 Bridge Quiz" created (Free, App); internal testing release
+    4 (1.0.0) rolled out to the "Me" list (2 testers). Testers see a temporary name until the
+    listing is complete and reviewed. AAB saved in `C:\claude\builds\rs7-bridgequiz-native`.
+    Play Console app: https://play.google.com/console/u/0/developers/6489232578702396229/app/4973408710253164829
+    (internal testers tab: .../tracks/internal-testing?tab=testers). Store page (testers only
+    until production): https://play.google.com/store/apps/details?id=com.richardstuart007.rs7bridgequiznative
+  - 2026-12-17: richardstuart007@gmail.com joined the internal test; after propagation the
+    app installed from the Play Store and works on the user's phone.
+  - Next: main store listing; app content (privacy policy URL waits on rs7-dashboard);
+    graphics; closed test with 12+ testers for 14 days; apply for production.
+  - The old Bridge Quiz Play app (com.richardstuart007.bridgequiz, internal-test only) was
+    deleted 2026-12-17 (Advanced settings › App availability › Delete app; needs the developer
+    registration-fee transaction ID from pay.google.com › Activity). Recoverable for 7 days,
+    then permanent; its package name stays reserved and can't be reused.
 - Apple: public App Store or TestFlight only — to decide.
 - Real app icon (still Expo's placeholder) before production.
 - Privacy policy to host on rs7-dashboard.
-- First GitHub release on the rs7 repo (`npm run release:android`), once tested.
+- Done 2026-12-17: first GitHub release v1.0.0 (versionCode 3) with rs7BridgeQuiz.apk; the
+  fixed download link answers 200.
 - rs7-dashboard: add an "rs7 Bridge Quiz" Android download card (→ rs7BridgeQuiz.apk link) and
   the privacy policy page — done from a Claude session opened in rs7-dashboard (note handed to
   the user 2026-12-17).
