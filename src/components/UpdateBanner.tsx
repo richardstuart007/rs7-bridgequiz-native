@@ -6,9 +6,14 @@
 //    Parameters:
 //      latestVersion — the newer release version, e.g. '1.0.2'
 //      onPress       — tap on the banner
+//
+//  3) CHANGE HISTORY
+//    2026-12-20 — text in the app's own font (APP_FONTS)
 //==============================================================================================
 
 import { Pressable, StyleSheet, Text } from 'react-native'
+
+import { APP_FONTS } from '@/constants'
 
 type Props = {
   latestVersion: string
@@ -34,5 +39,5 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
     paddingHorizontal: 14
   },
-  text: { color: '#ffffff', fontSize: 15, fontWeight: '600', textAlign: 'center' }
+  text: { color: '#ffffff', fontFamily: APP_FONTS.bold, fontSize: 15, textAlign: 'center' }
 })

@@ -16,11 +16,15 @@
 //      otherwise   — level (first character) + suit symbol (second character)
 //    Agreed difference from the web: 'XX' (redouble) is shown as XX; the web keeps only the
 //    first character and shows X.
+//
+//  3) CHANGE HISTORY
+//    2026-12-20 — text in the app's own font (APP_FONTS)
 //==============================================================================================
 
 import { StyleSheet, Text, View } from 'react-native'
 
 import SuitSymbol from '@/components/SuitSymbol'
+import { APP_FONTS } from '@/constants'
 import type { table_Questions } from '@/types'
 
 const SEATS = ['North', 'East', 'South', 'West']
@@ -109,6 +113,6 @@ const styles = StyleSheet.create({
     paddingVertical: 3,
     textAlign: 'center'
   },
-  heading: { fontSize: 14, fontWeight: '700' },
-  bid: { fontSize: 15 }
+  heading: { fontFamily: APP_FONTS.bold, fontSize: 14 },
+  bid: { fontFamily: APP_FONTS.regular, fontSize: 15 }
 })

@@ -7,11 +7,16 @@
 //
 //  2) NOTES
 //    Opened from the update banner on the quiz list.
+//
+//  3) CHANGE HISTORY
+//    2026-12-20 — page is ScreenScroll (room for the phone's navigation bar)
+//    2026-12-20 — text in the app's own font (APP_FONTS)
 //==============================================================================================
 
-import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native'
+import { Linking, Pressable, StyleSheet, Text, View } from 'react-native'
 
-import { ANDROID_APK_URL } from '@/constants'
+import ScreenScroll from '@/components/ScreenScroll'
+import { ANDROID_APK_URL, APP_FONTS } from '@/constants'
 
 const UPDATE_STEPS = [
   'Tap Download update. Your browser downloads the new version.',
@@ -26,7 +31,7 @@ export default function UpdateScreen() {
   const steps = UPDATE_STEPS.map((text, index) => ({ key: String(index), label: `${index + 1}.`, text }))
 
   return (
-    <ScrollView contentContainerStyle={styles.screen}>
+    <ScreenScroll gap={12}>
       <Pressable onPress={openDownload} style={styles.downloadButton}>
         <Text style={styles.downloadText}>Download update</Text>
       </Pressable>
@@ -37,7 +42,7 @@ export default function UpdateScreen() {
           <Text style={styles.stepText}>{step.text}</Text>
         </View>
       ))}
-    </ScrollView>
+    </ScreenScroll>
   )
 }
 
@@ -53,16 +58,10 @@ async function openDownload(): Promise<void> {
 }
 
 const styles = StyleSheet.create({
-  screen: { padding: 16, gap: 12 },
-  downloadButton: {
-    backgroundColor: '#1d4ed8',
-    borderRadius: 8,
-    paddingVertical: 16,
-    alignItems: 'center'
-  },
-  downloadText: { color: '#ffffff', fontSize: 18, fontWeight: '700' },
-  heading: { fontSize: 17, fontWeight: '700', marginTop: 8 },
+  downloadButton: { backgroundColor: '#1d4ed8', borderRadius: 8, paddingVertical: 16, alignItems: 'center' },
+  downloadText: { color: '#ffffff', fontFamily: APP_FONTS.bold, fontSize: 18 },
+  heading: { fontFamily: APP_FONTS.bold, fontSize: 17, marginTop: 8 },
   step: { flexDirection: 'row', gap: 8 },
-  stepNumber: { fontSize: 15, fontWeight: '700', width: 22 },
-  stepText: { flex: 1, fontSize: 15, lineHeight: 21 }
+  stepNumber: { fontFamily: APP_FONTS.bold, fontSize: 15, width: 22 },
+  stepText: { flex: 1, fontFamily: APP_FONTS.regular, fontSize: 15, lineHeight: 21 }
 })

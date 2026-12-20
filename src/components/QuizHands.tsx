@@ -10,11 +10,15 @@
 //    As the web quiz: a hand is four suit strings in
 //    S, H, D, C order; a suit of 'n'/'N' is shown blank, and a hand that is missing or entirely
 //    'n'/'N' is left out.
+//
+//  3) CHANGE HISTORY
+//    2026-12-20 — text in the app's own font (APP_FONTS)
 //==============================================================================================
 
 import { StyleSheet, Text, View } from 'react-native'
 
 import SuitSymbol from '@/components/SuitSymbol'
+import { APP_FONTS } from '@/constants'
 import type { table_Questions } from '@/types'
 
 const SUITS = ['S', 'H', 'D', 'C']
@@ -87,7 +91,7 @@ const styles = StyleSheet.create({
     paddingVertical: 6
   },
   row: { flexDirection: 'row', alignItems: 'center' },
-  seat: { width: 56, paddingLeft: 8, fontSize: 14, fontWeight: '700' },
+  seat: { width: 56, paddingLeft: 8, fontFamily: APP_FONTS.bold, fontSize: 14 },
   cell: { flex: 1, alignItems: 'center', paddingVertical: 3 },
-  cards: { fontSize: 15 }
+  cards: { fontFamily: APP_FONTS.regular, fontSize: 15 }
 })

@@ -6,6 +6,12 @@
       "distribution": "internal",
       "android": { "buildType": "apk" }
     },
+    "test": {
+      "autoIncrement": true,
+      "distribution": "internal",
+      "env": { "EXPO_PUBLIC_DISTRIBUTION": "test" },
+      "android": { "buildType": "apk" }
+    },
     "production": {
       "autoIncrement": true,
       "env": { "EXPO_PUBLIC_DISTRIBUTION": "store" },

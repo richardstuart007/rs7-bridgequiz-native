@@ -1,10 +1,11 @@
 //==============================================================================================
 //  1) DESCRIPTION
-//    QuizSummary — the end-of-quiz score, "7 out of 10 correct", with Try again and Back to
-//    quizzes buttons. The score is not saved anywhere.
+//    QuizSummary — the end-of-quiz score card: the quiz name in a BlueBox, the score as "7/10",
+//    the percentage on its own line coloured by result, then Try again and Back to quizzes
+//    buttons.
 //
 //    Parameters:
-//      rf_desc      — the quiz (video) name
+//      title        — the quiz name (Quiz.title: rf_desc, or sb_title for a whole subject)
 //      correctCount — answers that were right
 //      total        — questions in the quiz
 //      onRetry      — tap on Try again (same quiz, answers reshuffled)
@@ -12,12 +13,23 @@
 //
 //  3) CHANGE HISTORY
 //    2026-10-25 — title is the video name rf_desc (was sb_title); button "Back to quizzes"
+//    2026-12-18 — prop rf_desc → title (Quiz.title), as a quiz may be a whole subject
+//    2026-12-19 — score shows the percentage too
+//    2026-12-20 — restyled: title banner (QUIZ_COLOR), score "7/10", percentage on its own line
+//                 coloured green / amber / red (SCORE_GOOD_PERCENT, SCORE_FAIR_PERCENT)
+//    2026-12-20 — scoreColor moved to quizData
+//    2026-12-20 — text in the app's own font (APP_FONTS)
+//    2026-12-20 — quiz name in a BlueBox (was the brown title banner)
 //==============================================================================================
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 
+import BlueBox from '@/components/BlueBox'
+import { percentCorrect, scoreColor } from '@/quizData'
+import { APP_FONTS } from '@/constants'
+
 type Props = {
-  rf_desc: string
+  title: string
   correctCount: number
   total: number
   onRetry: () => void
@@ -25,14 +37,21 @@ type Props = {
 }
 
 export default function QuizSummary(props: Props) {
-  const { rf_desc, correctCount, total, onRetry, onBack } = props
+  const { title, correctCount, total, onRetry, onBack } = props
 
-  const scoreText = `${correctCount} out of ${total} correct`
+  const scorePercent = percentCorrect(correctCount, total)
+  const fractionText = `${correctCount}/${total}`
+  const percentText = `${scorePercent}%`
+  const percentStyle = [styles.percent, { color: scoreColor(scorePercent) }]
 
   return (
     <View style={styles.block}>
-      <Text style={styles.title}>{rf_desc}</Text>
-      <Text style={styles.score}>{scoreText}</Text>
+      <BlueBox title={title} />
+      <View style={styles.scoreCard}>
+        <Text style={styles.fraction}>{fractionText}</Text>
+        <Text style={percentStyle}>{percentText}</Text>
+        <Text style={styles.scoreLabel}>correct</Text>
+      </View>
       <Pressable onPress={onRetry} style={[styles.button, styles.retryButton]}>
         <Text style={styles.buttonText}>Try again</Text>
       </Pressable>
@@ -44,11 +63,13 @@ export default function QuizSummary(props: Props) {
 }
 
 const styles = StyleSheet.create({
-  block: { gap: 14, alignItems: 'stretch', paddingTop: 24 },
-  title: { fontSize: 18, fontWeight: '600', textAlign: 'center' },
-  score: { fontSize: 26, fontWeight: '700', textAlign: 'center' },
+  block: { gap: 14, alignItems: 'stretch' },
+  scoreCard: { alignItems: 'center', paddingVertical: 8 },
+  fraction: { fontFamily: APP_FONTS.bold, fontSize: 48, color: '#1f2937' },
+  percent: { fontFamily: APP_FONTS.bold, fontSize: 32 },
+  scoreLabel: { fontFamily: APP_FONTS.regular, fontSize: 14, color: '#6b7280', marginTop: 2 },
   button: { borderRadius: 8, paddingVertical: 14, alignItems: 'center' },
   retryButton: { backgroundColor: '#1d4ed8' },
   backButton: { backgroundColor: '#6b7280' },
-  buttonText: { color: '#ffffff', fontSize: 17, fontWeight: '700' }
+  buttonText: { color: '#ffffff', fontFamily: APP_FONTS.bold, fontSize: 17 }
 })
