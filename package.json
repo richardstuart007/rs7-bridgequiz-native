@@ -1,6 +1,6 @@
 {
   "name": "rs7-bridgequiz-native",
-  "version": "1.0.4",
+  "version": "1.0.5",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/source-sans-3": "^0.4.2",

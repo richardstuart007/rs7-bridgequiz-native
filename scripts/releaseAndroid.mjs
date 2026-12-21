@@ -1,7 +1,9 @@
 //==============================================================================================
 //  1) DESCRIPTION
-//    releaseAndroid — builds the Android app on EAS and publishes it as the latest GitHub
-//    release of richardstuart007/rs7-bridgequiz-native, with the APK attached as exactly
+//    releaseAndroid — releases the Android app: starts the GitHub Actions workflow
+//    "Android build" (.github/workflows/android-build.yml, purpose = release), which builds the
+//    APK on GitHub's machine and publishes it as the latest GitHub release of
+//    richardstuart007/rs7-bridgequiz-native, with the APK attached as exactly
 //    rs7BridgeQuiz.apk, so this fixed link always downloads the newest version:
 //      https://github.com/richardstuart007/rs7-bridgequiz-native/releases/latest/download/rs7BridgeQuiz.apk
 //    (rs7-dashboard's "Android Download" card and the in-app update screen use it.)
@@ -10,27 +12,35 @@
 //
 //    Steps:
 //      1. gh is logged in
-//      2. no uncommitted changes, and local main is pushed (EAS builds the PC's files, so the
-//         release must match what is on GitHub under the tag)
+//      2. no uncommitted changes, and local main is pushed (GitHub builds what is pushed, so
+//         the release must match the PC)
 //      3. tag v<app.json expo.version> does not already exist as a release
-//      4. EAS preview build (waits for it to finish)
-//      5. download the APK to a temp folder as rs7BridgeQuiz.apk
-//      6. gh release create — published, not draft/pre-release, marked latest
+//      4. start the workflow on main (purpose release, profile preview)
+//      5. find the new run (checked every RUN_FIND_DELAY_MS, up to RUN_FIND_ATTEMPTS times)
+//      6. watch it until it finishes; the workflow builds and creates the release
 //      7. check the fixed download link answers
 //
 //  2) NOTES
 //    Each release needs a new app.json expo.version (bump it before running); the script
 //    refuses to reuse a tag. Any failed check stops the script before anything is published.
+//    Builds on GitHub don't use the Expo account's monthly build allowance; the signing key and
+//    versionCode still come from Expo (the workflow needs the repo secret EXPO_TOKEN).
+//
+//  3) CHANGE HISTORY
+//    2026-12-22 — builds on GitHub Actions (was an EAS-server build, APK download and
+//                 gh release create here): starts the Android build workflow and watches it
 //==============================================================================================
 
 import { spawnSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { readFileSync } from 'node:fs'
 
 const REPO = 'richardstuart007/rs7-bridgequiz-native'
 const ASSET_NAME = 'rs7BridgeQuiz.apk'
 const FIXED_URL = `https://github.com/${REPO}/releases/latest/download/${ASSET_NAME}`
+const WORKFLOW = 'android-build.yml'
+const BRANCH = 'main'
+const RUN_FIND_ATTEMPTS = 12
+const RUN_FIND_DELAY_MS = 5000
 
 await main()
 
@@ -43,10 +53,17 @@ async function main() {
   const version = readAppVersion()
   const tag = `v${version}`
   checkReleaseIsNew(tag)
-  console.log(`\nBuilding rs7 Bridge Quiz ${tag} on EAS (this takes 10–30 minutes)...\n`)
-  const build = runEasBuild()
-  const apkPath = await downloadApk(build.apkUrl)
-  createRelease(tag, apkPath, build)
+  const head = run('git', ['rev-parse', 'HEAD']).stdout.trim()
+  //
+  //  Whole seconds, same form as GitHub's createdAt (e.g. 2026-12-22T10:00:00Z), so the two
+  //  compare correctly as text
+  //
+  const startedAt = new Date().toISOString().slice(0, 19) + 'Z'
+  startWorkflow()
+  const runId = await findRun(head, startedAt)
+  console.log(`\nBuilding rs7 Bridge Quiz ${tag} on GitHub (this takes 15–30 minutes)...`)
+  console.log(`  https://github.com/${REPO}/actions/runs/${runId}\n`)
+  watchRun(runId)
   await checkFixedUrl()
   console.log(`\nDone. rs7 Bridge Quiz ${tag} is the latest release:\n  ${FIXED_URL}\n`)
 }
@@ -94,58 +111,53 @@ function checkReleaseIsNew(tag) {
 }
 
 //----------------------------------------------------------------------------------
-//  runEasBuild — EAS preview build for Android, waiting for it to finish
-//  Returns: { apkUrl, buildId, versionCode }
+//  startWorkflow — starts the Android build workflow on BRANCH as a release
 //----------------------------------------------------------------------------------
-function runEasBuild() {
-  //
-  //  npx is a .cmd on Windows, so it needs a shell; build progress goes to stderr (shown),
-  //  the JSON result to stdout (captured)
-  //
-  const result = spawnSync(
-    'npx eas-cli@latest build --platform android --profile preview --non-interactive --wait --json',
-    { shell: true, encoding: 'utf8', stdio: ['inherit', 'pipe', 'inherit'], maxBuffer: 64 * 1024 * 1024 }
-  )
-  if (result.status !== 0) stop('EAS build failed — see the output above.')
-  const builds = JSON.parse(result.stdout.slice(result.stdout.indexOf('[')))
-  const build = builds[0]
-  const apkUrl = build?.artifacts?.buildUrl
-  if (!apkUrl) stop('EAS build finished but returned no APK link.')
-  const details = { apkUrl, buildId: build.id, versionCode: build.appBuildVersion }
-  return details
-}
-
-//----------------------------------------------------------------------------------
-//  downloadApk — downloads the APK into a new temp folder as ASSET_NAME
-//  Params:  apkUrl — EAS artifact link
-//  Returns: the local file path
-//----------------------------------------------------------------------------------
-async function downloadApk(apkUrl) {
-  console.log('Downloading the APK...')
-  const response = await fetch(apkUrl)
-  if (!response.ok) stop(`APK download failed (HTTP ${response.status}).`)
-  const folder = mkdtempSync(join(tmpdir(), 'rs7-bridgequiz-release-'))
-  const apkPath = join(folder, ASSET_NAME)
-  writeFileSync(apkPath, Buffer.from(await response.arrayBuffer()))
-  return apkPath
-}
-
-//----------------------------------------------------------------------------------
-//  createRelease — publishes the GitHub release (latest, not draft, not pre-release)
-//  Params:  tag     — e.g. 'v1.0.1'
-//           apkPath — local rs7BridgeQuiz.apk
-//           build   — { buildId, versionCode } for the release notes
-//----------------------------------------------------------------------------------
-function createRelease(tag, apkPath, build) {
-  console.log(`Creating GitHub release ${tag}...`)
-  const target = run('git', ['rev-parse', 'HEAD']).stdout.trim()
-  const notes = `Android versionCode ${build.versionCode}. EAS build: https://expo.dev/accounts/richardstuart007-team/projects/rs7-bridgequiz-native/builds/${build.buildId}`
+function startWorkflow() {
   const result = run(
     'gh',
-    ['release', 'create', tag, apkPath, '--repo', REPO, '--target', target, '--title', `rs7 Bridge Quiz ${tag}`, '--notes', notes, '--latest'],
+    ['workflow', 'run', WORKFLOW, '--repo', REPO, '--ref', BRANCH, '-f', 'purpose=release', '-f', 'profile=preview'],
     'inherit'
   )
-  if (result.status !== 0) stop('gh release create failed — see the output above.')
+  if (result.status !== 0) stop('Could not start the GitHub workflow — see the output above.')
+}
+
+//----------------------------------------------------------------------------------
+//  findRun — finds the workflow run just started, for this commit
+//  Params:  head      — the pushed commit (HEAD) the run must build
+//           startedAt — ISO time the workflow was started; older runs are ignored
+//  Returns: the run's id
+//----------------------------------------------------------------------------------
+async function findRun(head, startedAt) {
+  for (let attempt = 0; attempt < RUN_FIND_ATTEMPTS; attempt++) {
+    await sleep(RUN_FIND_DELAY_MS)
+    const result = run('gh', [
+      'run', 'list', '--repo', REPO, '--workflow', WORKFLOW, '--event', 'workflow_dispatch',
+      '--limit', '5', '--json', 'databaseId,headSha,createdAt'
+    ])
+    if (result.status !== 0) continue
+    const runs = JSON.parse(result.stdout)
+    const match = runs.find(r => r.headSha === head && r.createdAt >= startedAt)
+    if (match) return match.databaseId
+  }
+  stop('The GitHub workflow run did not appear. Check GitHub → Actions.')
+}
+
+//----------------------------------------------------------------------------------
+//  watchRun — shows the run's progress until it finishes; stops if it failed
+//  Params:  runId — the workflow run
+//----------------------------------------------------------------------------------
+function watchRun(runId) {
+  const result = run('gh', ['run', 'watch', String(runId), '--repo', REPO, '--exit-status'], 'inherit')
+  if (result.status !== 0) stop(`The GitHub build failed — see https://github.com/${REPO}/actions/runs/${runId}`)
+}
+
+//----------------------------------------------------------------------------------
+//  sleep — waits
+//  Params:  ms — milliseconds to wait
+//----------------------------------------------------------------------------------
+async function sleep(ms) {
+  await new Promise(resolve => setTimeout(resolve, ms))
 }
 
 //----------------------------------------------------------------------------------
