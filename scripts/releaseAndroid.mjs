@@ -21,14 +21,17 @@
 //      7. check the fixed download link answers
 //
 //  2) NOTES
-//    Each release needs a new app.json expo.version (bump it before running); the script
-//    refuses to reuse a tag. Any failed check stops the script before anything is published.
+//    One version number: every #commit bumps package.json version and app.json expo.version
+//    together, so a release is just #commit, then this script, which publishes v<that version>.
+//    The script refuses to reuse a tag. Any failed check stops the script before anything is
+//    published.
 //    Builds on GitHub don't use the Expo account's monthly build allowance; the signing key and
 //    versionCode still come from Expo (the workflow needs the repo secret EXPO_TOKEN).
 //
 //  3) CHANGE HISTORY
 //    2026-12-22 — builds on GitHub Actions (was an EAS-server build, APK download and
 //                 gh release create here): starts the Android build workflow and watches it
+//    2026-12-22 — one version number: no hand bump of app.json; #commit gives a new version
 //==============================================================================================
 
 import { spawnSync } from 'node:child_process'
@@ -106,7 +109,7 @@ function readAppVersion() {
 function checkReleaseIsNew(tag) {
   const result = run('gh', ['release', 'view', tag, '--repo', REPO])
   if (result.status === 0) {
-    stop(`Release ${tag} already exists. Bump "version" in app.json, commit, push, then try again.`)
+    stop(`Release ${tag} already exists. Run #commit (it bumps the version), then try again.`)
   }
 }
 

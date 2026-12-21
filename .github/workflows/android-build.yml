@@ -17,12 +17,14 @@
 #    Needs the repo secret EXPO_TOKEN (an Expo access token). The signing key and the build number
 #    (versionCode) stay on Expo, so APKs from here and from Expo's servers install over each other.
 #    Builds what is committed on the chosen branch — uncommitted PC changes are never included.
-#    A release refuses to reuse an existing tag (bump app.json expo.version first).
+#    A release refuses to reuse an existing tag. Every #commit bumps package.json version and
+#    app.json expo.version together, so a new commit gives a new version.
 #    The app's update check reads /releases/latest, which never returns the "test" pre-release.
 #
 #  3) CHANGE HISTORY
 #    2026-12-22 — new: manual Android build, test link and releases on GitHub
 #                 (copied from rs7-bridgeschool-native, names changed, profiles preview | test)
+#    2026-12-22 — one version number: messages no longer say to bump app.json by hand
 #==============================================================================================
 
 name: Android build
@@ -79,7 +81,7 @@ jobs:
           VERSION: ${{ steps.app.outputs.version }}
         run: |
           if gh release view "v$VERSION" > /dev/null 2>&1; then
-            echo "Release v$VERSION already exists. Bump expo.version in app.json, commit, push, then try again."
+            echo "Release v$VERSION already exists. Run #commit (it bumps the version), then try again."
             exit 1
           fi
 
