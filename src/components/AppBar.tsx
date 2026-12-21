@@ -1,31 +1,34 @@
 //==============================================================================================
 //  1) DESCRIPTION
-//    AppBar — the app's own top bar: the app name in white, centred on dark emerald green, with
-//    a white back arrow when there is a screen to go back to. On every screen, through
+//    AppBar — the app's own top bar: the app name in white, centred on dark emerald green (dark
+//    red in the test build), with a white back arrow when there is a screen to go back to. On every screen, through
 //    the navigator's header option (_layout.tsx).
 //
 //    Parameters:
-//      title    — the text, 'rs7 Bridge Quiz'
+//      title    — the text, 'rs7 Bridge Quiz' ('rs7 Bridge Quiz (test)' in the test build)
 //      showBack — whether to show the back arrow
 //
 //  2) NOTES
 //    The navigator's standard bar cannot be given a height (64 on web, about 56 on Android), so
 //    this bar replaces it at APP_BAR_HEIGHT on every device. On a phone the strip behind the
-//    clock and battery (the top safe-area inset) is added above and is also green.
+//    clock and battery (the top safe-area inset) is added above in the same colour.
 //    An equal space is kept on each side of the title so it stays centred with the arrow
 //    showing. The title grows with the phone's text size only as far as the bar has room for.
 //
 //  3) CHANGE HISTORY
 //    2026-12-20 — new: a lower top bar
+//    2026-12-21 — dark red in the test build
 //==============================================================================================
 
 import { router } from 'expo-router'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
-import { APP_BAR_COLOR, APP_BAR_HEIGHT, APP_FONTS } from '@/constants'
+import { APP_BAR_COLOR, APP_BAR_HEIGHT, APP_BAR_TEST_COLOR, APP_FONTS, TEST_BUILD } from '@/constants'
 
 const MAX_TEXT_SCALE = 1.4
+
+const BAR_COLOR = TEST_BUILD ? APP_BAR_TEST_COLOR : APP_BAR_COLOR
 
 type Props = {
   title: string
@@ -67,7 +70,7 @@ function goBack(): void {
 }
 
 const styles = StyleSheet.create({
-  bar: { backgroundColor: APP_BAR_COLOR },
+  bar: { backgroundColor: BAR_COLOR },
   row: { height: APP_BAR_HEIGHT, flexDirection: 'row', alignItems: 'center' },
   side: { width: APP_BAR_HEIGHT, height: APP_BAR_HEIGHT },
   back: { flex: 1, alignItems: 'center', justifyContent: 'center' },

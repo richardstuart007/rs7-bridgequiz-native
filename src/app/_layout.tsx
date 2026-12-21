@@ -4,7 +4,8 @@
 //    list, the Quiz, the Question sets screen and the Update help screen, inside
 //    QuestionSetProvider (every screen shares the active question set) and QuizResultProvider
 //    (every screen shares the saved quiz results). Every screen has the same top bar: AppBar, the
-//    app name in white on dark emerald green.
+//    app name in white on dark emerald green; in the test build "(test)" follows the name and the
+//    bar is dark red.
 //
 //  2) NOTES
 //    AppBar always shows the app name; the screens' own titles below are only seen as the
@@ -23,6 +24,7 @@
 //    2026-12-20 — loads the app's font, Source Sans 3; top-bar titles use it
 //    2026-12-20 — AppBar on every screen: our own bar, lower than the standard one; white status
 //                 icons set once with StatusBar
+//    2026-12-21 — test build: the app name ends in "(test)"
 //==============================================================================================
 
 import { SourceSans3_400Regular } from '@expo-google-fonts/source-sans-3/400Regular'
@@ -35,8 +37,9 @@ import { StatusBar } from 'expo-status-bar'
 import AppBar from '@/components/AppBar'
 import { QuestionSetProvider } from '@/questionSetContext'
 import { QuizResultProvider } from '@/quizResultContext'
+import { TEST_BUILD } from '@/constants'
 
-const APP_NAME = 'rs7 Bridge Quiz'
+const APP_NAME = TEST_BUILD ? 'rs7 Bridge Quiz (test)' : 'rs7 Bridge Quiz'
 
 const SCREEN_OPTIONS = { header: renderAppBar }
 

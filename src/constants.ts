@@ -9,11 +9,14 @@
 //    STORE_BUILD       — true in Google Play / App Store builds (eas.json `production` profile
 //                        sets EXPO_PUBLIC_DISTRIBUTION='store'); store builds skip the GitHub
 //                        version check and update banner. False in the GitHub APK build
-//    TEST_BUILD        — true in the test build (eas.json `test` profile sets
+//    TEST_BUILD        — true when running locally from the PC (__DEV__, always false in a built
+//                        app) and in the test build (eas.json `test` profile sets
 //                        EXPO_PUBLIC_DISTRIBUTION='test'; app.config.ts gives it its own
 //                        package so it installs alongside the real app); also skips the banner
 //    APP_BAR_COLOR     — dark emerald green: the top bar with the app name, and
 //                        ListBox's outline
+//    APP_BAR_TEST_COLOR — dark red: the top bar in the test build (TEST_BUILD), so it can't be
+//                        mistaken for the real app
 //    AUTHOR_COLOR      — clearer dark green: author and subject names heading a ListBox
 //    APP_BAR_HEIGHT    — height of that top bar (AppBar), not counting the phone's status strip;
 //                        also the size of its back arrow's tap area
@@ -56,6 +59,7 @@
 //                 SET_BOX_COLOR and SET_BUTTON_COLOR added;
 //                 AUTHOR_UNKNOWN moved here from the home screen; APP_FONTS and
 //                 AUTHOR_COLOR added; APP_BAR_HEIGHT added; QUIZ_COLOR removed
+//    2026-12-21 — APP_BAR_TEST_COLOR added; TEST_BUILD is also true when running locally
 //==============================================================================================
 
 export const ANDROID_APK_URL =
@@ -66,9 +70,10 @@ export const GITHUB_LATEST_RELEASE_URL =
 
 export const STORE_BUILD = process.env.EXPO_PUBLIC_DISTRIBUTION === 'store'
 
-export const TEST_BUILD = process.env.EXPO_PUBLIC_DISTRIBUTION === 'test'
+export const TEST_BUILD = __DEV__ || process.env.EXPO_PUBLIC_DISTRIBUTION === 'test'
 
 export const APP_BAR_COLOR = '#1F4D3A'
+export const APP_BAR_TEST_COLOR = '#8B1E1E'
 export const APP_BAR_HEIGHT = 44
 export const AUTHOR_COLOR = '#166534'
 export const APP_PALE_COLOR = '#E3EDE6'

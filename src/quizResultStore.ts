@@ -9,20 +9,24 @@
 //
 //  2) NOTES
 //    One JSON file in the app's document folder (QUIZRESULT_FILENAME), next to the question-set
-//    settings file. A result belongs to a reference (rf_rfid); subjects only add up their
-//    references' results. Results are never cleared and never leave the phone. An entry that
-//    fails the shape check is skipped. Nothing here throws: failures are logged and reading
-//    falls back to no results.
+//    settings file. On web (local testing only) there is no file storage, so the same JSON is
+//    kept in the browser's localStorage under QUIZRESULT_WEB_KEY. A result belongs to a
+//    reference (rf_rfid); subjects only add up their references' results. Results are never
+//    cleared and never leave the phone. An entry that fails the shape check is skipped. Nothing
+//    here throws: failures are logged and reading falls back to no results.
 //
 //  3) CHANGE HISTORY
 //    2026-12-20 — new: last result per quiz kept on the phone
+//    2026-12-21 — on web, results are kept in localStorage (was an error on every answer)
 //==============================================================================================
 
 import { File, Paths } from 'expo-file-system'
+import { Platform } from 'react-native'
 
 import type { QuizResult, QuizResults } from '@/types'
 
 const QUIZRESULT_FILENAME = 'rs7_bq_results.json'
+const QUIZRESULT_WEB_KEY = 'rs7_bq_results'
 
 //----------------------------------------------------------------------------------
 //  readQuizResults — every saved result
@@ -32,9 +36,9 @@ const QUIZRESULT_FILENAME = 'rs7_bq_results.json'
 export async function readQuizResults(): Promise<QuizResults> {
   const results: QuizResults = {}
   try {
-    const file = resultFile()
-    if (!file.exists) return results
-    const parsed: unknown = JSON.parse(await file.text())
+    const text = await readResultText()
+    if (text === null) return results
+    const parsed: unknown = JSON.parse(text)
     if (typeof parsed !== 'object' || parsed === null) return results
     for (const [key, value] of Object.entries(parsed)) {
       if (isQuizResult(value)) results[key] = value
@@ -51,10 +55,27 @@ export async function readQuizResults(): Promise<QuizResults> {
 //----------------------------------------------------------------------------------
 export async function writeQuizResults(results: QuizResults): Promise<void> {
   try {
-    await resultFile().write(JSON.stringify(results))
+    const text = JSON.stringify(results)
+    if (Platform.OS === 'web') localStorage.setItem(QUIZRESULT_WEB_KEY, text)
+    else await resultFile().write(text)
   } catch (error) {
     console.error('Quiz result not saved: ' + (error as Error).message)
   }
+}
+
+//----------------------------------------------------------------------------------
+//  readResultText — the saved results as JSON text, from the file or (web) localStorage
+//  Returns: the text, or null when nothing has been saved
+//----------------------------------------------------------------------------------
+async function readResultText(): Promise<string | null> {
+  if (Platform.OS === 'web') {
+    const webText = localStorage.getItem(QUIZRESULT_WEB_KEY)
+    return webText
+  }
+  const file = resultFile()
+  if (!file.exists) return null
+  const fileText = await file.text()
+  return fileText
 }
 
 //----------------------------------------------------------------------------------

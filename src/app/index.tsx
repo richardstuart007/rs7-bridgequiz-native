@@ -3,7 +3,8 @@
 //    QuizzesScreen — the app's home screen: a header naming the active question set (tap it
 //    to open Question sets), then the set's subjects grouped by author: an author heading
 //    (A–Z; "Unknown author" last), then one ListRow per subject in quiz order, with its quiz
-//    and question counts. Tapping a subject opens its Subject screen (its quizzes). Below the
+//    and question counts and, once any of its quizzes has been played, its score so far (the
+//    saved results added up, e.g. "18/22 82%"). Tapping a subject opens its Subject screen (its quizzes). Below the
 //    list, the installed app version; on Android, an update banner above the list when a newer
 //    release exists.
 //
@@ -25,6 +26,7 @@
 //                 button after it
 //    2026-12-20 — each author in a ListBox with their subjects; author name dark green, bold
 //    2026-12-20 — text in the app's own font (APP_FONTS)
+//    2026-12-21 — a subject row shows its score so far (was "2/5 done")
 //==============================================================================================
 
 import { useEffect, useState } from 'react'
@@ -39,7 +41,7 @@ import UpdateBanner from '@/components/UpdateBanner'
 import { appVersion, isNewerVersion, latestReleaseVersion } from '@/appVersion'
 import { useQuestionSets } from '@/questionSetContext'
 import { useQuizResults } from '@/quizResultContext'
-import { subjectDetail } from '@/quizData'
+import { subjectDetail, subjectResult } from '@/quizData'
 import { APP_FONTS, AUTHOR_UNKNOWN, STORE_BUILD, TEST_BUILD } from '@/constants'
 
 export default function QuizzesScreen() {
@@ -66,7 +68,11 @@ export default function QuizzesScreen() {
   const authorGroups = authors.map(author => ({
     key: author.wh_title ?? AUTHOR_UNKNOWN,
     heading: author.wh_title ?? AUTHOR_UNKNOWN,
-    subjectRows: author.subjects.map(subject => ({ subject, detail: subjectDetail(subject, results) }))
+    subjectRows: author.subjects.map(subject => ({
+      subject,
+      detail: subjectDetail(subject),
+      result: subjectResult(subject, results)
+    }))
   }))
 
   return (
@@ -82,6 +88,7 @@ export default function QuizzesScreen() {
               key={row.subject.sb_sbid}
               title={row.subject.sb_title}
               detail={row.detail}
+              result={row.result}
               onPress={() => openSubject(row.subject.sb_sbid)}
             />
           ))}

@@ -21,19 +21,20 @@
 //    2026-12-20 — quiz rows sit in a ListBox, as the subjects on home; no ▶
 //    2026-12-20 — text in the app's own font (APP_FONTS)
 //    2026-12-20 — subject name heads the ListBox; the top bar is home's (_layout.tsx)
+//    2026-12-21 — the result ends the questions line, without brackets: "28/34 82%"
+//                 (rowResult replaced by quizData's resultBadge)
 //==============================================================================================
 
 import { StyleSheet, Text } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 
 import ListBox from '@/components/ListBox'
-import ListRow, { type ListRowResult } from '@/components/ListRow'
+import ListRow from '@/components/ListRow'
 import ScreenScroll from '@/components/ScreenScroll'
-import { countLabel, findSubject, percentCorrect, scoreColor } from '@/quizData'
+import { countLabel, findSubject, resultBadge } from '@/quizData'
 import { useQuestionSets } from '@/questionSetContext'
 import { useQuizResults } from '@/quizResultContext'
 import { APP_FONTS } from '@/constants'
-import type { QuizResult } from '@/types'
 
 export default function SubjectScreen() {
   const params = useLocalSearchParams<{ sb_sbid: string }>()
@@ -48,7 +49,10 @@ export default function SubjectScreen() {
   const quizRows = (subject?.quizzes ?? []).map(quiz => ({
     quiz,
     detail: countLabel(quiz.questions.length, 'question', 'questions'),
-    result: rowResult(results[String(quiz.rf_rfid)])
+    result: resultBadge(
+      results[String(quiz.rf_rfid)]?.correctCount ?? 0,
+      results[String(quiz.rf_rfid)]?.answeredCount ?? 0
+    )
   }))
 
   return (
@@ -69,22 +73,6 @@ export default function SubjectScreen() {
       )}
     </ScreenScroll>
   )
-}
-
-//----------------------------------------------------------------------------------------------
-//  rowResult — the result badge of a quiz row
-//  Params:  result — the quiz's saved result, or undefined when it has never been run
-//  Returns: e.g. { text: '28/34 (82%)', color } (part-way: right / answered, e.g. '5/8 (63%)'),
-//           or undefined for no badge
-//----------------------------------------------------------------------------------------------
-function rowResult(result: QuizResult | undefined): ListRowResult | undefined {
-  if (result === undefined || result.answeredCount === 0) return undefined
-  const percent = percentCorrect(result.correctCount, result.answeredCount)
-  const badge: ListRowResult = {
-    text: `${result.correctCount}/${result.answeredCount} (${percent}%)`,
-    color: scoreColor(percent)
-  }
-  return badge
 }
 
 //----------------------------------------------------------------------------------------------

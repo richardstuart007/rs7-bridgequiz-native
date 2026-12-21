@@ -1,15 +1,15 @@
 //==============================================================================================
 //  1) DESCRIPTION
 //    ListRow — one tappable row of the subject list (home) or a subject's quiz list: a
-//    butter-yellow card with a name on one line and a detail line below it, optionally led by a
-//    result badge. Shown inside a ListBox.
+//    butter-yellow card with a name on one line and a detail line below it, optionally ending in
+//    a result badge at the right. Shown inside a ListBox.
 //
 //    Parameters:
 //      title   — the name: sb_title for a subject, Quiz.title for a quiz; kept to one line,
 //                ending in "…" when it doesn't fit
-//      detail  — the line below, e.g. '5 quizzes · 25 questions · 2/5 done' or '5 questions'
-//      result  — optional badge before the detail, e.g. { text: '28/34 (82%)', color } —
-//                white with the text in its score-band colour
+//      detail  — the line below, e.g. '5 quizzes · 25 questions' or '5 questions'
+//      result  — optional badge at the right-hand end of the detail line, e.g.
+//                { text: '28/34 82%', color } — white with the text in its score-band colour
 //      onPress — tap on the row
 //
 //  3) CHANGE HISTORY
@@ -24,6 +24,7 @@
 //                 and ROW_ICON_* removed (no › or ▶)
 //    2026-12-20 — name bold italic, size 14 (was bold, 18)
 //    2026-12-20 — text in the app's own font (APP_FONTS)
+//    2026-12-21 — result badge after the detail, at the right (was before it)
 //==============================================================================================
 
 import { Pressable, StyleSheet, Text, View } from 'react-native'
@@ -56,12 +57,12 @@ export default function ListRow(props: Props) {
           {title}
         </Text>
         <View style={styles.detailRow}>
+          <Text style={styles.status}>{detail}</Text>
           {showResult && (
             <View style={styles.resultBadge}>
               <Text style={resultTextStyle}>{resultText}</Text>
             </View>
           )}
-          <Text style={styles.status}>{detail}</Text>
         </View>
       </View>
     </Pressable>
@@ -83,5 +84,5 @@ const styles = StyleSheet.create({
   detailRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   resultBadge: { backgroundColor: '#ffffff', borderRadius: 10, paddingHorizontal: 8, paddingVertical: 1 },
   resultText: { fontFamily: APP_FONTS.bold, fontSize: 13 },
-  status: { color: '#000000', fontFamily: APP_FONTS.regular, fontSize: 14, flexShrink: 1 }
+  status: { color: '#000000', fontFamily: APP_FONTS.regular, fontSize: 14, flex: 1 }
 })

@@ -10,6 +10,8 @@
 //      findSubject — one subject by sb_sbid, or null
 //      percentCorrect — right answers as a whole-number percentage of those answered
 //      scoreColor — the green / amber / red band colour of a percentage
+//      resultBadge — the score badge of a list row, e.g. "28/34 82%"
+//      subjectResult — a subject's score badge: its quizzes' saved results added up
 //      subjectDetail — a subject's counts line (home's rows)
 //      countLabel — "1 question" / "5 questions"-style counts for the list rows
 //
@@ -44,6 +46,8 @@
 //                 setAuthors added (home groups subjects by author)
 //    2026-12-20 — scoreColor added (moved from QuizSummary; also used by the quiz rows)
 //    2026-12-20 — subjectDetail added (moved from the home screen)
+//    2026-12-21 — resultBadge and subjectResult added; subjectDetail has no "2/5 done" and no
+//                 results parameter
 //==============================================================================================
 
 import {
@@ -53,6 +57,7 @@ import {
   SCORE_FAIR_PERCENT,
   SCORE_GOOD_PERCENT
 } from '@/constants'
+import type { ListRowResult } from '@/components/ListRow'
 import type { Quiz, QuizAuthor, QuizData, QuizQuestion, QuizResults, QuizSubject, table_Questions } from '@/types'
 
 //----------------------------------------------------------------------------------
@@ -207,19 +212,52 @@ export function scoreColor(scorePercent: number): string {
 }
 
 //----------------------------------------------------------------------------------
-//  subjectDetail — a subject row's detail line
+//  resultBadge — the score badge of a list row
+//  Params:  correctCount  — answers that were right
+//           answeredCount — questions answered
+//  Returns: e.g. { text: '28/34 82%', color } (right / answered, and the percentage of those
+//           answered), or undefined for no badge when nothing has been answered
+//----------------------------------------------------------------------------------
+export function resultBadge(correctCount: number, answeredCount: number): ListRowResult | undefined {
+  if (answeredCount === 0) return undefined
+  const percent = percentCorrect(correctCount, answeredCount)
+  const badge: ListRowResult = {
+    text: `${correctCount}/${answeredCount} ${percent}%`,
+    color: scoreColor(percent)
+  }
+  return badge
+}
+
+//----------------------------------------------------------------------------------
+//  subjectResult — a subject row's score badge
 //  Params:  subject — the subject with its quizzes
 //           results — the saved quiz results, keyed by rf_rfid
-//  Returns: e.g. '5 quizzes · 25 questions', or with '· 2/5 done' once any quiz of the
-//           subject has a saved result (a whole-subject quiz, rf_rfid 0, is never saved)
+//  Returns: the badge of the subject's saved results added up, or undefined when none of its
+//           quizzes has one (a whole-subject quiz, rf_rfid 0, is never saved)
 //----------------------------------------------------------------------------------
-export function subjectDetail(subject: QuizSubject, results: QuizResults): string {
+export function subjectResult(subject: QuizSubject, results: QuizResults): ListRowResult | undefined {
+  let correctCount = 0
+  let answeredCount = 0
+  for (const quiz of subject.quizzes) {
+    const result = results[String(quiz.rf_rfid)]
+    if (result === undefined) continue
+    correctCount += result.correctCount
+    answeredCount += result.answeredCount
+  }
+  const badge = resultBadge(correctCount, answeredCount)
+  return badge
+}
+
+//----------------------------------------------------------------------------------
+//  subjectDetail — a subject row's detail line
+//  Params:  subject — the subject with its quizzes
+//  Returns: e.g. '5 quizzes · 25 questions'
+//----------------------------------------------------------------------------------
+export function subjectDetail(subject: QuizSubject): string {
   const questionCount = subject.quizzes.reduce((total, quiz) => total + quiz.questions.length, 0)
   const quizText = countLabel(subject.quizzes.length, 'quiz', 'quizzes')
   const questionText = countLabel(questionCount, 'question', 'questions')
-  const doneCount = subject.quizzes.filter(quiz => quiz.rf_rfid !== 0 && String(quiz.rf_rfid) in results).length
-  const doneText = doneCount > 0 ? ` · ${doneCount}/${subject.quizzes.length} done` : ''
-  const detail = `${quizText} · ${questionText}${doneText}`
+  const detail = `${quizText} · ${questionText}`
   return detail
 }
 
