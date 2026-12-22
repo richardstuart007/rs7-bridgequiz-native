@@ -25,9 +25,11 @@
 #    2026-12-22 — new: manual Android build, test link and releases on GitHub
 #                 (copied from rs7-bridgeschool-native, names changed, profiles preview | test)
 #    2026-12-22 — one version number: messages no longer say to bump app.json by hand
+#    2026-12-22 — run-name shows purpose and profile in the runs list (read by #nativestatus)
 #==============================================================================================
 
 name: Android build
+run-name: Android build (${{ inputs.purpose }}, ${{ inputs.profile }})
 
 on:
   workflow_dispatch:
