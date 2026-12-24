@@ -60,6 +60,7 @@
 //                 AUTHOR_UNKNOWN moved here from the home screen; APP_FONTS and
 //                 AUTHOR_COLOR added; APP_BAR_HEIGHT added; QUIZ_COLOR removed
 //    2026-12-21 — APP_BAR_TEST_COLOR added; TEST_BUILD is also true when running locally
+//    2026-12-25 — QUESTIONSET_BASE_URL: R2 folder renamed from quizsets to rs7-bridge-quiz
 //==============================================================================================
 
 export const ANDROID_APK_URL =
@@ -90,7 +91,7 @@ export const AUTHOR_UNKNOWN = 'Unknown author'
 export const SET_BOX_COLOR = '#BFDBFE'
 export const SET_BUTTON_COLOR = '#1d4ed8'
 
-export const QUESTIONSET_BASE_URL = 'https://pub-13d8924a0e08436b9490bcbee03bb453.r2.dev/quizsets/'
+export const QUESTIONSET_BASE_URL = 'https://pub-13d8924a0e08436b9490bcbee03bb453.r2.dev/rs7-bridge-quiz/'
 
 export const QUESTIONSET_LIST_FILENAME = 'rs7-bridgeschool-sets.json'
 
